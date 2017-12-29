@@ -114,9 +114,8 @@
       @Override
       public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
           //handler.cancel(); 默认的处理方式，WebView变成空白页
-          handler.process();接受证书
+          //handler.process();接受证书
           //handleMessage(Message msg); 其他处理
       }
   });
 
-如果当重载函数里面是process()时，系统就会忽略证书的错误继续Load页面内容，不会显示空白页面。
