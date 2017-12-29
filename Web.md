@@ -24,5 +24,42 @@ PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVIC
     printManager.print(jobName, printAdapter, attributes);
 
 ### 3:WebView>>Bitmap>>PDF(未验证方法，记录个思路)
-  大概流程:先将WebView转成Bitmap格式，然后根据设置好的的打印样式的大小，将Bitmap裁剪为多张Bitmap。然后再转成pdf格式！
+  大概流程:先将WebView转成Bitmap格式，然后根据设置好的的打印样式的大小，将Bitmap裁剪为多张Bitmap。然后再转成pdf格式！实现起来十分困难!
+### 4:PrintDocumentAdapter+DexMaker
+  通过DexMaker中的ProxyBuilder.forClass()动态生成的代理类来替代真正的实体类来截取PrintDocumentAdapter中的方法。
+    private void onLayoutSuccess(PrintDocumentAdapter adapter, File dexCacheFile, PageRange[] ranges, ParcelFileDescriptor descriptor) throws IOException {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            PrintDocumentAdapter.WriteResultCallback callback = getWriteResultCallback((o, method, objects) -> {
+                if (method.getName().equals("onWriteFinished")) {
+                    // PDF文件写入本地完成，导出成功
+                    saveListener.onSuccess();
+                } else {
+                    // 导出失败
+                    saveListener.onFail();
+                }
+                adapter.onFinish();
+                return null;
+            }, dexCacheFile.getAbsoluteFile());
+            adapter.onWrite(ranges, descriptor, new CancellationSignal(), callback);
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.KITKAT)
+    public static PrintDocumentAdapter.LayoutResultCallback getLayoutResultCallback(InvocationHandler invocationHandler, File dexCacheDir) throws IOException {
+        //创建一个动态生成的代理类来替代真正的实体类
+        return ProxyBuilder.forClass(PrintDocumentAdapter.LayoutResultCallback.class)
+                .dexCache(dexCacheDir)
+                .handler(invocationHandler)
+                .build();
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.KITKAT)
+    public static PrintDocumentAdapter.WriteResultCallback getWriteResultCallback(InvocationHandler invocationHandler, File dexCacheDir) throws IOException {
+        //创建一个动态生成的代理类来替代真正的实体类
+        return ProxyBuilder.forClass(PrintDocumentAdapter.WriteResultCallback.class)
+                .dexCache(dexCacheDir)
+                .handler(invocationHandler)
+                .build();
+    }
+
   
