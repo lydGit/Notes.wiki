@@ -29,6 +29,11 @@ PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVIC
   通过DexMaker中的ProxyBuilder.forClass()动态生成的代理类来替代真正的实体类来截取PrintDocumentAdapter中的方法。
 
     public void savePDFFile(File saveFile) {
+        //手机系统4.4以下的手机不能使用该功能
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.KITKAT) {
+            CommonUtil.toast(R.string.tv_common_stystem_version_low);
+            return;
+        }
         try {
             ParcelFileDescriptor descriptor = ParcelFileDescriptor.open(saveFile, ParcelFileDescriptor.MODE_READ_WRITE);
             // 设置打印参数
@@ -58,7 +63,6 @@ PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVIC
                     } else {
                         // 监听到打印失败或者取消了打印
                         documentAdapter.onFinish();
-                        saveListener.onFail();
                     }
                     return null;
                 }
@@ -73,10 +77,8 @@ PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVIC
             PrintDocumentAdapter.WriteResultCallback callback = getWriteResultCallback((o, method, objects) -> {
                 if (method.getName().equals("onWriteFinished")) {
                     // PDF文件写入本地完成，导出成功
-                    saveListener.onSuccess();
                 } else {
                     // 导出失败
-                    saveListener.onFail();
                 }
                 adapter.onFinish();
                 return null;
