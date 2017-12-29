@@ -4,7 +4,7 @@
   实现的功能差不多，都是把View中显示的内容转成PDF的格式，主要不同的是PrintedPdfDocument可以设置打印参数，如纸张大小，像素等！但是WebView中他只会转换界面显示的内容，不显示的部分做转换！([PdfDocument](http://android.xsoftlab.net/reference/android/graphics/pdf/PdfDocument.html)|[PrintedPdfDocument](http://android.xsoftlab.net/reference/android/print/pdf/PrintedPdfDocument.html))
 ## 2:PrintManager
   调用系统打印方法，弹出一个系统窗口对打印参数进行设置或打印效果进行预览。
->>> PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
 
     // Get a print adapter instance
     // MyCreatePrintDocumentAdapter为继承PrintDocumentAdapter抽象类的子类
