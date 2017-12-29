@@ -23,7 +23,6 @@ PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVIC
     // 这里第三个参数可以传自定义attributes，也可以直接传null，此时将使用默认配置。
     printManager.print(jobName, printAdapter, attributes);
 
-作者：RunningBun
-链接：https://www.jianshu.com/p/d82bd61b11a4
-來源：简书
-著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。
+## 3:WebView>>Bitmap>>PDF(未验证方法，记录个思路)
+  大概流程:先将WebView转成Bitmap格式，然后根据设置好的的打印样式的大小，将Bitmap裁剪为多张Bitmap。然后再转成pdf格式！
+  
