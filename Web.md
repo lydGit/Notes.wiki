@@ -107,7 +107,7 @@
     }
 
 # WebView加载https时界面或图片空白
-### 当WebView使用loadUrl方法加载通过ssl加密的https页面时，如果这个网站的安全证书在Android无法得到认证，WebView就会变成一个空白页，而不会像自带的浏览器一样弹出提示。(部分系统可能出现的是图片空白)[参考](http://blog.csdn.net/top_code/article/details/8998385)
+### 当WebView使用loadUrl方法加载通过ssl加密的https页面时，如果这个网站的安全证书在Android无法得到认证，WebView就会变成一个空白页，而不会像自带的浏览器一样弹出提示。(部分系统可能出现的是图片空白) [参考](http://blog.csdn.net/top_code/article/details/8998385)
 
     WebView webview = (WebView) findViewById(R.id.webview);
     webview.setWebViewClient(new WebViewClient() {
