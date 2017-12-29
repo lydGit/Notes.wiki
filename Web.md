@@ -5,7 +5,8 @@
 ### 2:PrintManager
   调用系统打印方法，弹出一个系统窗口对打印参数进行设置或打印效果进行预览。
 
-PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+    PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+     
     // Get a print adapter instance
     // MyCreatePrintDocumentAdapter为继承PrintDocumentAdapter抽象类的子类
     PrintDocumentAdapter printAdapter = new MyCreatePrintDocumentAdapter();
