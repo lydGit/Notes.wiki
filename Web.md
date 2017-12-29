@@ -28,7 +28,6 @@ PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVIC
 ### 4:PrintDocumentAdapter+DexMaker
   通过DexMaker中的ProxyBuilder.forClass()动态生成的代理类来替代真正的实体类来截取PrintDocumentAdapter中的方法。
 
-   @RequiresApi(api = Build.VERSION_CODES.KITKAT)
     public void savePDFFile(File saveFile) {
         try {
             ParcelFileDescriptor descriptor = ParcelFileDescriptor.open(saveFile, ParcelFileDescriptor.MODE_READ_WRITE);
