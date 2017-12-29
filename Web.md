@@ -28,6 +28,47 @@ PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVIC
 ### 4:PrintDocumentAdapter+DexMaker
   通过DexMaker中的ProxyBuilder.forClass()动态生成的代理类来替代真正的实体类来截取PrintDocumentAdapter中的方法。
 
+   @RequiresApi(api = Build.VERSION_CODES.KITKAT)
+    public void savePDFFile(File saveFile) {
+        try {
+            ParcelFileDescriptor descriptor = ParcelFileDescriptor.open(saveFile, ParcelFileDescriptor.MODE_READ_WRITE);
+            // 设置打印参数
+            PrintAttributes attributes = new PrintAttributes.Builder()
+                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                    .setResolution(new PrintAttributes.Resolution("id", Context.PRINT_SERVICE, 300, 300))
+                    .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                    .build();
+            PrintDocumentAdapter documentAdapter = webView.createPrintDocumentAdapter();
+            documentAdapter.onStart();
+
+            //文件暂存路径
+            File dexCacheFile = webView.getContext().getDir("dex", 0);
+            if (!dexCacheFile.exists()) {
+                dexCacheFile.mkdir();
+            }
+            //设置打印页数，但经过测试，暂无发现效果
+            PageRange ranges[] = new PageRange[]{new PageRange(1, 2)};
+            //监听文件是否打印
+            documentAdapter.onLayout(attributes, attributes, new CancellationSignal(), getLayoutResultCallback(new InvocationHandler() {
+                @Override
+                public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+                    if (method.getName().equals("onLayoutFinished")) {
+                        // 监听到内部调用了onLayoutFinished()方法，即打印成功
+                        onLayoutSuccess(documentAdapter, dexCacheFile, ranges, descriptor);
+                    } else {
+                        // 监听到打印失败或者取消了打印
+                        documentAdapter.onFinish();
+                        saveListener.onFail();
+                    }
+                    return null;
+                }
+            }, dexCacheFile.getAbsoluteFile()), new Bundle());
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
     private void onLayoutSuccess(PrintDocumentAdapter adapter, File dexCacheFile, PageRange[] ranges, ParcelFileDescriptor descriptor) throws IOException {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
             PrintDocumentAdapter.WriteResultCallback callback = getWriteResultCallback((o, method, objects) -> {
