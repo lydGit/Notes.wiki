@@ -1,0 +1,12 @@
+1:在配置好jenkins的电脑上安装android studio 并且能运行需要打包的项目
+2:fir build_apk的命令通过调用adb的打包命令进行打包，并将打包好的apk发到fir上。因为多渠道或编译器的的问题，打包好的apk存放的路径可能是在app/build/outputs/apk/alpha/debug下，而命令只能指向app/build/outputs/apk。所以需要修改gradle的配置修改apk存放位置
+ //应用编译完成，自定义apk输出位置
+    applicationVariants.all { variant ->
+        //防止AS无法安装debug包(apk)
+        if (variant.buildType.name != "debug") {
+            //获取apk所在文件夹的父文件夹/app/build/outputs/apk
+            def outputFile = variant.outputs.getAt(0).outputFile.parentFile.parentFile.parentFile.absoluteFile.absolutePath
+            //设置apk的路径
+            variant.getPackageApplication().outputDirectory = new File(outputFile)
+        }
+    }
